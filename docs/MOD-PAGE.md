@@ -3,21 +3,21 @@
 </p>
 
 <p align="center" style="text-align: center;">
-<a href="https://modrinth.com/mod/inventoryex"><img src="https://img.shields.io/badge/Modrinth-182A20?logo=modrinth&amp;logoColor=79CF80&amp;style=for-the-badge" alt="Modrinth" height="28"></a>
-<a href="https://www.curseforge.com/minecraft/mc-mods/inventoryex"><img src="https://img.shields.io/badge/CurseForge-392022?logo=curseforge&amp;logoColor=FF8882&amp;style=for-the-badge" alt="CurseForge" height="28"></a>
+<a href="https://modrinth.com/mod/inventoryex"><img src="https://img.shields.io/badge/Modrinth-202020?logo=modrinth&amp;logoColor=F4F1E9&amp;style=for-the-badge" alt="Modrinth" height="28"></a>
+<a href="https://www.curseforge.com/minecraft/mc-mods/inventoryex"><img src="https://img.shields.io/badge/CurseForge-303030?logo=curseforge&amp;logoColor=F4F1E9&amp;style=for-the-badge" alt="CurseForge" height="28"></a>
 <a href="https://github.com/BareMinimumStudios/invex"><img src="https://img.shields.io/badge/Source-242424?logo=github&amp;logoColor=F5F1E7&amp;style=for-the-badge" alt="GitHub source" height="28"></a>
-<a href="https://github.com/BareMinimumStudios/invex/issues"><img src="https://img.shields.io/github/issues/BareMinimumStudios/invex?style=for-the-badge&amp;labelColor=242424&amp;color=943C39" alt="Report an issue" height="28"></a>
-<a href="https://github.com/BareMinimumStudios/invex/forks"><img src="https://img.shields.io/github/forks/BareMinimumStudios/invex?style=for-the-badge&amp;labelColor=242424&amp;color=34633A" alt="Forks" height="28"></a>
-<a href="https://github.com/BareMinimumStudios/invex/stargazers"><img src="https://img.shields.io/github/stars/BareMinimumStudios/invex?style=for-the-badge&amp;labelColor=242424&amp;color=795A20" alt="Stars" height="28"></a>
+<a href="https://github.com/BareMinimumStudios/invex/issues"><img src="https://img.shields.io/github/issues/BareMinimumStudios/invex?style=for-the-badge&amp;labelColor=242424&amp;color=525252" alt="Report an issue" height="28"></a>
+<a href="https://github.com/BareMinimumStudios/invex/forks"><img src="https://img.shields.io/github/forks/BareMinimumStudios/invex?style=for-the-badge&amp;labelColor=242424&amp;color=525252" alt="Forks" height="28"></a>
+<a href="https://github.com/BareMinimumStudios/invex/stargazers"><img src="https://img.shields.io/github/stars/BareMinimumStudios/invex?style=for-the-badge&amp;labelColor=242424&amp;color=525252" alt="Stars" height="28"></a>
 </p>
 
-<p align="center" style="text-align: center;"><strong>Minecraft 1.20.1 and 1.21.1 · Fabric · Server-side</strong></p>
+<p align="center" style="text-align: center;"><strong>Fabric 1.20.1 / 1.21.1 · NeoForge 1.21.1 · Server-side</strong></p>
 
 # Inventory EX
 
 Inventory EX lets server staff inspect player inventories and Ender Chests in-game, even when the target is offline. Give moderators read-only access or let trusted staff edit items. Trinkets and Accessories slots are available when those mods are installed.
 
-Install Inventory EX on the Fabric server. Players can join with their usual clients.
+Install Inventory EX on the server using the build for your loader. Players can join with their usual clients.
 
 ## Features
 
@@ -26,43 +26,45 @@ Install Inventory EX on the Fabric server. Players can join with their usual cli
 - View saved inventories for offline players who have existing world data.
 - Keep viewing and editing permissions separate for each command.
 - Inspect operators too; operator status does not grant immunity.
-- Switch between available inventory and equipment menus using the menu buttons.
-- Inspect Trinkets or Accessories when those mods are installed.
+- On Fabric, switch between available inventory and equipment menus using the menu buttons.
+- On Fabric, inspect Trinkets or Accessories when those mods are installed.
 
 ## Installation
 
 1. Download the Inventory EX file for your server's Minecraft version.
-2. Install Fabric Loader, Fabric API, and Fabric Language Kotlin on the server.
+2. On Fabric, install Fabric API and Fabric Language Kotlin. On NeoForge 1.21.1, install Kotlin for Forge 5.11.0 or newer.
 3. Put the Inventory EX JAR in the server's `mods` folder and restart it.
 4. Grant staff the appropriate operator level or permission nodes, then use `/invsee <name>`.
 
 ### Supported versions
 
-| Minecraft | Java | Fabric API |
+| Minecraft | Java | Server loader |
 | --- | --- | --- |
-| 1.20.1 | 17 or newer | 0.92.12 or newer for 1.20.1 |
-| 1.21.1 | 21 or newer | 0.116.18 or newer for 1.21.1 |
+| 1.20.1 | 17 or newer | Fabric with Fabric API 0.92.12 or newer |
+| 1.21.1 | 21 or newer | Fabric with Fabric API 0.116.18 or newer, or NeoForge 21.1.26 or newer |
 
-The current build uses Fabric Loader 0.20.1 and requires Fabric Language Kotlin 1.13.7+kotlin.2.2.21 or newer. Use dependency files matching your Minecraft version. SGUI and Fabric Permissions API are bundled with Inventory EX.
+The Fabric build uses Fabric Loader 0.20.1 and requires Fabric Language Kotlin 1.13.7+kotlin.2.2.21 or newer. Use dependency files matching your Minecraft version. The Fabric JARs bundle SGUI and Fabric Permissions API.
 
-Trinkets and Accessories are optional. Install them only if your server uses their equipment systems; Inventory EX does not add those systems itself.
+Trinkets and Accessories are optional on Fabric. Install them only if your server uses their equipment systems; Inventory EX does not add those systems itself.
 
 ## Commands
 
 | Command | Opens | Availability |
 | --- | --- | --- |
-| `/invsee <name>` | Main inventory, hotbar, armor, and offhand | Always |
-| `/endsee <name>` | Ender Chest | Always |
-| `/trinketsee <name>` | Trinkets equipment | Trinkets installed and its Accessories compatibility layer inactive |
-| `/accsee <name>` | Accessories equipment | Accessories installed |
+| `/invsee <name>` | Main inventory, hotbar, armor, and offhand | Fabric and NeoForge |
+| `/endsee <name>` | Ender Chest | Fabric and NeoForge |
+| `/trinketsee <name>` | Trinkets equipment | Fabric with Trinkets installed and its Accessories compatibility layer inactive |
+| `/accsee <name>` | Accessories equipment | Fabric with Accessories installed |
 
-Run commands in-game as a player and select exactly one target. The menus include navigation buttons for the inventory types you have permission to open.
+Run commands in-game as a player and select exactly one target. Fabric menus include navigation buttons for the inventory types you have permission to open.
+
+On NeoForge, `/invsee` and `/endsee` use standard chest screens. Inventory EX has no client-side installation requirement. Read-only menus block item interactions while open. Your own inventory is read-only in `/invsee`. An offline player can have only one inspection menu open at a time.
 
 ## Permissions
 
 With vanilla operator permissions, **level 2 can view** and **level 3 can edit**. Authorized staff can inspect operators; becoming an operator does not make a player immune.
 
-With a Fabric Permissions API provider such as LuckPerms, configure viewing and editing separately:
+Configure viewing and editing separately through Fabric Permissions API or a NeoForge permission provider:
 
 | Inventory type | View permission | Edit permission |
 | --- | --- | --- |
@@ -92,7 +94,7 @@ Changes to a saved offline inventory are written back when an editable menu clos
 
 Trinkets and Accessories commands appear only when the corresponding mod is installed. The Trinkets command is hidden when its Accessories compatibility layer is active, avoiding duplicate access to the same equipment system.
 
-The current menus support up to **45 target slots**. Equipment layouts with more than 45 slots cannot be opened; there is no paginated equipment view in this version.
+Fabric equipment menus support up to **45 target slots**. Equipment layouts with more than 45 slots cannot be opened; there is no paginated equipment view in this version.
 
 ## Common questions
 

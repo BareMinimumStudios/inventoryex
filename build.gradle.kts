@@ -6,16 +6,19 @@ plugins {
 }
 
 group = "xyz.naomieow.invex"
-version = "1.0.3"
+version = "1.1.0"
 
 repositories {
 	cloche.librariesMinecraft()
 
 	mavenCentral()
+    maven("https://thedarkcolour.github.io/KotlinForForge/")
 
 	cloche {
 		main()
 		mavenFabric()
+        mavenNeoforgedMeta()
+        mavenNeoforged()
 	}
 
 	maven("https://maven.nucleoid.xyz")
@@ -52,9 +55,6 @@ cloche {
 			official()
 		}
 
-		dependencies {
-			modImplementation(libs.fabric.kotlin)
-		}
 	}
 
 	fabric("1.20.1") {
@@ -66,6 +66,7 @@ cloche {
 		}
 
 		dependencies {
+			modImplementation(libs.fabric.kotlin)
 			fabricApi(libs.versions.fabric.api.get1201())
 			modImplementation(libs.sgui.get1201())
 			include(libs.sgui.get1201())
@@ -104,6 +105,7 @@ cloche {
 		}
 
 		dependencies {
+			modImplementation(libs.fabric.kotlin)
 			fabricApi(libs.versions.fabric.api.get1211())
 			modImplementation(libs.sgui.get1211())
 			include(libs.sgui.get1211())
@@ -132,6 +134,30 @@ cloche {
 			}
 		}
 	}
+    neoforge("neoforge:1.21.1") {
+        minecraftVersion = "1.21.1"
+        loaderVersion = "21.1.26"
+        dependencies {
+            modImplementation("thedarkcolour:kotlinforforge-neoforge:5.11.0")
+        }
+        runs { server() }
+        metadata {
+            modLoader = "kotlinforforge"
+            loaderVersion { start = "5.11.0" }
+            dependencies {
+                dependency { modId = "minecraft"; version("1.21.1") }
+                dependency { modId = "neoforge"; version("21.1.26") }
+            }
+        }
+    }
+}
+
+sourceSets.named("neoforge1211") {
+    kotlin.srcDirs("src/neoforge1211/main/kotlin", "src/1.21.1/main/kotlin")
+    kotlin.exclude("**/TrinketsCompat.kt")
+}
+for (target in listOf("1201", "1211")) {
+    sourceSets.named(target) { kotlin.srcDir("src/fabric/kotlin") }
 }
 
 kotlin {
@@ -165,6 +191,6 @@ for ((target, minecraft, java) in listOf(Triple("1201", "1.20.1", "17"), Triple(
     }
 }
 
-tasks.withType<Jar>().matching { it.name in setOf("1201Jar", "1211Jar") }.configureEach {
+tasks.withType<Jar>().matching { it.name in setOf("1201Jar", "1211Jar", "neoforge1211Jar") }.configureEach {
     from(rootProject.file("LICENSE"))
 }

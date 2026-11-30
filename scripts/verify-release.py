@@ -1,6 +1,7 @@
 """Validate MC Publish release files using only the Python standard library."""
 import hashlib
 import json
+import tomllib
 from pathlib import Path
 import zipfile
 
@@ -35,6 +36,22 @@ def verify_jar(jar, version, minecraft, java, icon):
     print(f"Verified {jar.name} - SHA-256 {hashlib.sha256(jar.read_bytes()).hexdigest()}")
 
 
+def verify_neoforge(jar, version, icon):
+    with zipfile.ZipFile(jar) as archive:
+        require(archive.testzip() is None, f"Corrupt archive: {jar}")
+        meta = tomllib.loads(archive.read("META-INF/neoforge.mods.toml").decode("utf-8"))
+        mod = next(entry for entry in meta["mods"] if entry["modId"] == "invex")
+        require(mod["version"] == version, f"{jar.name}: invalid version")
+        require(meta["modLoader"] == "kotlinforforge", f"{jar.name}: invalid language loader")
+        require(archive.read("assets/invex/icon.png") == icon, f"{jar.name}: stale icon")
+        require(archive.read("LICENSE"), f"{jar.name}: missing license")
+        classes = archive.namelist()
+        require("xyz/naomieow/invex/NeoInventoryEx.class" in classes, f"{jar.name}: missing entrypoint")
+        require("fabric.mod.json" not in classes and
+                "xyz/naomieow/invex/InvEx.class" not in classes, f"{jar.name}: contains Fabric entrypoint")
+    print(f"Verified {jar.name} - SHA-256 {hashlib.sha256(jar.read_bytes()).hexdigest()}")
+
+
 def main():
     root = Path(__file__).resolve().parents[1]
     version = read_version(root)
@@ -43,6 +60,7 @@ def main():
     for minecraft, java in (("1.20.1", 17), ("1.21.1", 21)):
         jar = root / "build/libs" / f"invex-{version}-{minecraft}.jar"
         verify_jar(jar, version, minecraft, java, icon)
+    verify_neoforge(root / "build/libs" / f"invex-{version}-neoforge-1.21.1.jar", version, icon)
 
 
 if __name__ == "__main__":

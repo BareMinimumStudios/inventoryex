@@ -7,6 +7,16 @@ and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-11-30
+
+### Added
+
+- Add NeoForge 1.21.1 support for inventory and Ender Chest inspection with vanilla chest screens.
+
+### Changed
+
+- Share inventory command validation, player data handling, and slot layout across loaders.
+
 ## [1.0.3] - 2026-11-27
 
 ### Added
@@ -70,7 +80,9 @@ and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 - Integrate optional Trinkets and Accessories equipment views.
 - Control viewing, editing, and immunity through vanilla operator levels or Fabric Permissions API.
 
-[Unreleased]: https://github.com/BareMinimumStudios/invex/compare/v1.0.3...HEAD
+[Unreleased]: https://github.com/BareMinimumStudios/invex/compare/v1.1.0...HEAD
 [1.0.3]: https://github.com/BareMinimumStudios/invex/compare/35ba964...v1.0.3
 [1.0.1]: https://github.com/BareMinimumStudios/invex/compare/v1.0.0...35ba964
 [1.0.0]: https://github.com/BareMinimumStudios/invex/releases/tag/v1.0.0
+
+[1.1.0]: https://github.com/BareMinimumStudios/invex/compare/v1.0.3...v1.1.0

@@ -13,13 +13,13 @@
   <img alt="Fabric" src="https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/supported/fabric_vector.svg" />
 </p>
 
-<p align="center"><strong>Minecraft 1.20.1 + 1.21.1 · Fabric · Server-side</strong></p>
+<p align="center"><strong>Fabric 1.20.1 / 1.21.1 · NeoForge 1.21.1 · Server-side</strong></p>
 
 # Inventory EX
 
 Inventory EX gives server staff a clear view of player inventories and Ender Chests, with permission-controlled editing and support for saved offline players. Optional Trinkets and Accessories integration brings equipment slots into the same workflow.
 
-Install it on your Fabric server. Players do not need Inventory EX on their clients.
+Install it on your Fabric or NeoForge server. Players do not need Inventory EX on their clients.
 
 ## Features
 
@@ -28,43 +28,45 @@ Install it on your Fabric server. Players do not need Inventory EX on their clie
 - View saved inventories for offline players who have existing world data.
 - Keep viewing and editing permissions separate for each command.
 - Inspect operators too; operator status does not grant immunity.
-- Switch between available inventory and equipment menus using the menu buttons.
-- Inspect Trinkets or Accessories when those mods are installed.
+- On Fabric, switch between available inventory and equipment menus using the menu buttons.
+- On Fabric, inspect Trinkets or Accessories when those mods are installed.
 
 ## Installation
 
 1. Download the Inventory EX file for your server's Minecraft version.
-2. Install Fabric Loader, Fabric API, and Fabric Language Kotlin on the server.
+2. On Fabric, install Fabric API and Fabric Language Kotlin. On NeoForge 1.21.1, install Kotlin for Forge 5.11.0 or newer.
 3. Put the Inventory EX JAR in the server's `mods` folder and restart it.
 4. Grant staff the appropriate operator level or permission nodes, then use `/invsee <name>`.
 
 ### Supported versions
 
-| Minecraft | Java | Fabric API |
+| Minecraft | Java | Server loader |
 | --- | --- | --- |
-| 1.20.1 | 17 or newer | 0.92.12 or newer for 1.20.1 |
-| 1.21.1 | 21 or newer | 0.116.18 or newer for 1.21.1 |
+| 1.20.1 | 17 or newer | Fabric with Fabric API 0.92.12 or newer |
+| 1.21.1 | 21 or newer | Fabric with Fabric API 0.116.18 or newer, or NeoForge 21.1.26 or newer |
 
-The current build uses Fabric Loader 0.20.1 and requires Fabric Language Kotlin 1.13.7+kotlin.2.2.21 or newer. Use dependency files matching your Minecraft version. SGUI and Fabric Permissions API are bundled with Inventory EX.
+The Fabric build uses Fabric Loader 0.20.1 and requires Fabric Language Kotlin 1.13.7+kotlin.2.2.21 or newer. Use dependency files matching your Minecraft version. The Fabric JARs bundle SGUI and Fabric Permissions API.
 
-Trinkets and Accessories are optional. Install them only if your server uses their equipment systems; Inventory EX does not add those systems itself.
+Trinkets and Accessories are optional on Fabric. Install them only if your server uses their equipment systems; Inventory EX does not add those systems itself.
 
 ## Commands
 
 | Command | Opens | Availability |
 | --- | --- | --- |
-| `/invsee <name>` | Main inventory, hotbar, armor, and offhand | Always |
-| `/endsee <name>` | Ender Chest | Always |
-| `/trinketsee <name>` | Trinkets equipment | Trinkets installed and its Accessories compatibility layer inactive |
-| `/accsee <name>` | Accessories equipment | Accessories installed |
+| `/invsee <name>` | Main inventory, hotbar, armor, and offhand | Fabric and NeoForge |
+| `/endsee <name>` | Ender Chest | Fabric and NeoForge |
+| `/trinketsee <name>` | Trinkets equipment | Fabric with Trinkets installed and its Accessories compatibility layer inactive |
+| `/accsee <name>` | Accessories equipment | Fabric with Accessories installed |
 
-Run commands in-game as a player and select exactly one target. The menus include navigation buttons for the inventory types you have permission to open.
+Run commands in-game as a player and select exactly one target. Fabric menus include navigation buttons for the inventory types you have permission to open.
+
+On NeoForge, `/invsee` and `/endsee` use standard chest screens. Inventory EX has no client-side installation requirement. Read-only menus block item interactions while open. Your own inventory is read-only in `/invsee`. An offline player can have only one inspection menu open at a time.
 
 ## Permissions
 
 With vanilla operator permissions, **level 2 can view** and **level 3 can edit**. Authorized staff can inspect operators; becoming an operator does not make a player immune.
 
-With a Fabric Permissions API provider such as LuckPerms, configure viewing and editing separately:
+Configure viewing and editing separately through Fabric Permissions API or a NeoForge permission provider:
 
 | Inventory type | View permission | Edit permission |
 | --- | --- | --- |
@@ -94,7 +96,7 @@ Changes to a saved offline inventory are written back when an editable menu clos
 
 Trinkets and Accessories commands appear only when the corresponding mod is installed. The Trinkets command is hidden when its Accessories compatibility layer is active, avoiding duplicate access to the same equipment system.
 
-The current menus support up to **45 target slots**. Equipment layouts with more than 45 slots cannot be opened; there is no paginated equipment view in this version.
+Fabric equipment menus support up to **45 target slots**. Equipment layouts with more than 45 slots cannot be opened; there is no paginated equipment view in this version.
 
 ## Common questions
 
@@ -114,9 +116,11 @@ Check explicit immunity permissions and wildcard grants in your permissions prov
 
 The world must contain saved data for that player, and name suggestions depend on Minecraft's cached profiles. Inventory EX does not create an inventory for a player who has never joined.
 
+For copy-ready platform descriptions, use the [shared mod listing](docs/MOD-PAGE.md).
+
 ## Building and publishing
 
-The current source version is **1.0.3**. The project uses **Gradle 9.9.2**, Kotlin, and Cloche, and builds both supported Minecraft targets together.
+The current source version is **1.1.0**. The project uses **Gradle 9.9.2**, Kotlin, and Cloche, and builds all three loader targets together.
 
 ```sh
 ./gradlew build
@@ -124,7 +128,7 @@ The current source version is **1.0.3**. The project uses **Gradle 9.9.2**, Kotl
 
 On Windows, use `gradlew.bat build`. Install Java 17 and 21; set `JDK17` and `JDK21` to their installation directories if Gradle cannot discover them.
 
-Run `python scripts/verify-release.py` to validate the release JARs. GitHub Actions builds pushes and pull requests; **MC Publish** uploads matching version tags to CurseForge, Modrinth, and GitHub Releases. Mod-page releases use names such as `1.0.3+1.21.1-fabric`; GitHub collects both Minecraft JARs in one versioned release. Manual workflow runs build by default and upload only when **Publish** is selected. See [PUBLISHING.md](PUBLISHING.md) for the release procedure and required repository secrets.
+Run `python scripts/verify-release.py` to validate the release JARs. GitHub Actions builds pushes and pull requests; **MC Publish** uploads matching version tags to CurseForge, Modrinth, and GitHub Releases. Mod-page releases use names such as `1.1.0+1.21.1-fabric`; GitHub collects all three JARs in one versioned release. Manual workflow runs build by default and upload only when **Publish** is selected. See [PUBLISHING.md](PUBLISHING.md) for the release procedure and required repository secrets.
 
 ## Authors and support
 

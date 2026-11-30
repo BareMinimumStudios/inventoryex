@@ -1,17 +1,14 @@
 package xyz.naomieow.invex.command
 
 import com.mojang.brigadier.context.CommandContext
-import me.lucko.fabric.api.permissions.v0.Permissions
 import net.minecraft.commands.CommandSourceStack
 import net.minecraft.commands.arguments.GameProfileArgument
 import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerPlayer
-import xyz.naomieow.invex.InvExPermissions
-import xyz.naomieow.invex.gui.SeeGUI
 import xyz.naomieow.invex.getOfflinePlayer
 
 object SeeCommand {
-    fun executes(guiFn: (player: ServerPlayer, target: ServerPlayer) -> SeeGUI): (CommandContext<CommandSourceStack>) -> Int {
+    fun executes(isViewImmune: (ServerPlayer) -> Boolean, openMenu: (ServerPlayer, ServerPlayer) -> Boolean): (CommandContext<CommandSourceStack>) -> Int {
         return cb@ { ctx ->
             val player = ctx.source.player
             if (player == null) {
@@ -45,7 +42,7 @@ object SeeCommand {
                 return@cb 0
             }
 
-            if (Permissions.check(targetPlayer, InvExPermissions.IMMUNE_VIEW, false)) {
+            if (isViewImmune(targetPlayer)) {
                 ctx.source.sendFailure(Component.translatableWithFallback(
                     "invex.command.error.immune",
                     "%s is immune to being viewed",
@@ -54,8 +51,7 @@ object SeeCommand {
                 return@cb 0
             }
 
-            val gui = guiFn(player, targetPlayer)
-            if (gui.open()) {
+            if (openMenu(player, targetPlayer)) {
                 return@cb 1
             }
             ctx.source.sendFailure(Component.translatableWithFallback(

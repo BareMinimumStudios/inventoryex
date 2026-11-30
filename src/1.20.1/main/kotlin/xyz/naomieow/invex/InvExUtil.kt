@@ -12,7 +12,10 @@ import net.minecraft.world.entity.player.Player
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.dimension.DimensionType
 import net.minecraft.world.level.storage.LevelResource
+import org.slf4j.LoggerFactory
 import java.io.File
+
+private val inventoryLogger = LoggerFactory.getLogger("Inventory EX")
 
 actual fun Player.`invex$saveData`() {
     val server = this.server ?: return
@@ -28,7 +31,7 @@ actual fun Player.`invex$saveData`() {
         val old = File(dir, "${this.stringUUID}.dat_old")
         Util.safeReplaceFile(current, file, old)
     } catch (e: Exception) {
-        InvEx.warn("Failed to save player ${this.name.string}'s data. Error: $e")
+        inventoryLogger.warn("Failed to save player ${this.name.string}'s data. Error: $e")
     }
 }
 
@@ -43,8 +46,4 @@ actual fun MinecraftServer.getOfflinePlayer(gameProfile: GameProfile): ServerPla
         getLevel(dimensionKey)?.let(targetPlayer::setServerLevel)
     }
     return targetPlayer
-}
-
-actual fun trinketsCompatLoaded(): Boolean {
-    return InvEx.isModLoaded("tclayer")
 }

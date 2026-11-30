@@ -21,11 +21,11 @@ def main():
     if destination.exists():
         shutil.rmtree(destination)
     destination.mkdir(parents=True)
-    for minecraft in ("1.20.1", "1.21.1"):
-        jar = root / "build/libs" / f"invex-{version}-{minecraft}.jar"
+    for target in ("1.20.1", "1.21.1", "neoforge-1.21.1"):
+        jar = root / "build/libs" / f"invex-{version}-{target}.jar"
         shutil.copy2(jar, destination / jar.name)
     (destination / "RELEASE-NOTES.md").write_text(notes, encoding="utf-8")
-    print(f"Staged both Minecraft JARs and release notes for {version}")
+    print(f"Staged all three release JARs and release notes for {version}")
 
 
 if __name__ == "__main__":

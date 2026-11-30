@@ -46,8 +46,8 @@ object InvExCommands {
         .then(
         Commands.argument("target", GameProfileArgument.gameProfile())
             .suggests(SUGGEST_NAMES)
-            .executes(SeeCommand::executes { player, target ->
-                InvSeeGUI(player, target)
+            .executes(SeeCommand.executes({ Permissions.check(it, InvExPermissions.IMMUNE_VIEW, false) }) { player, target ->
+                InvSeeGUI(player, target).open()
             })
         )!!
 
@@ -57,8 +57,8 @@ object InvExCommands {
             // TODO(naomieow): Custom ArgumentType that pulls from offline players too
             Commands.argument("target", GameProfileArgument.gameProfile())
                 .suggests(SUGGEST_NAMES)
-                .executes(SeeCommand::executes { player, target ->
-                    EndSeeGUI(player, target)
+                .executes(SeeCommand.executes({ Permissions.check(it, InvExPermissions.IMMUNE_VIEW, false) }) { player, target ->
+                    EndSeeGUI(player, target).open()
                 })
         )!!
 
@@ -68,8 +68,8 @@ object InvExCommands {
             // TODO(naomieow): Custom ArgumentType that pulls from offline players too
             Commands.argument("target", GameProfileArgument.gameProfile())
                 .suggests(SUGGEST_NAMES)
-                .executes(SeeCommand::executes { player, target ->
-                    TrinketSeeGUI(player, target)
+                .executes(SeeCommand.executes({ Permissions.check(it, InvExPermissions.IMMUNE_VIEW, false) }) { player, target ->
+                    TrinketSeeGUI(player, target).open()
                 })
         )!!
 
@@ -79,8 +79,8 @@ object InvExCommands {
             // TODO(naomieow): Custom ArgumentType that pulls from offline players too
             Commands.argument("target", GameProfileArgument.gameProfile())
                 .suggests(SUGGEST_NAMES)
-                .executes(SeeCommand::executes { player, target ->
-                    AccSeeGUI(player, target)
+                .executes(SeeCommand.executes({ Permissions.check(it, InvExPermissions.IMMUNE_VIEW, false) }) { player, target ->
+                    AccSeeGUI(player, target).open()
                 })
         )!!
 
