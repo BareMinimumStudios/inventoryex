@@ -24,8 +24,11 @@ def main():
     for target in ("1.20.1", "1.21.1", "neoforge-1.21.1"):
         jar = root / "build/libs" / f"invex-{version}-{target}.jar"
         shutil.copy2(jar, destination / jar.name)
+    for loader in ("fabric", "neoforge"):
+        jar = root / "modern/build/libs" / f"invex-{version}-{loader}-26.3.jar"
+        shutil.copy2(jar, destination / jar.name)
     (destination / "RELEASE-NOTES.md").write_text(notes, encoding="utf-8")
-    print(f"Staged all three release JARs and release notes for {version}")
+    print(f"Staged all five release JARs and release notes for {version}")
 
 
 if __name__ == "__main__":

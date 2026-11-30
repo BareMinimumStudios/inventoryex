@@ -1,0 +1,1 @@
+{"required":true,"package":"xyz.naomieow.invex.mixin","compatibilityLevel":"JAVA_25","mixins":["PlayerStorageAccessor"]}

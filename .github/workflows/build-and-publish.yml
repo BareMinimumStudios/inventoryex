@@ -41,13 +41,17 @@ jobs:
           java-version: |
             17
             21
+            25
       - name: Configure Java toolchains
         run: |
           echo "JDK17=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
           echo "JDK21=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
+          echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
       - uses: gradle/actions/setup-gradle@v6.4.1
       - name: Build all loader targets
         run: ./gradlew build --console=plain
+      - name: Build Minecraft 26.3
+        run: ./gradlew -p modern build --console=plain
       - name: Validate and stage release files
         run: python3 scripts/prepare_release.py
       - uses: actions/upload-artifact@v7.0.2
@@ -82,6 +86,18 @@ jobs:
             java: '21'
             loader: neoforge
             artifact: 'neoforge-1.21.1'
+            dependencies: kotlin-for-forge(required)
+          - minecraft: '26.3'
+            java: '25'
+            loader: fabric
+            artifact: 'fabric-26.3'
+            dependencies: |
+              fabric-api(required)
+              fabric-language-kotlin(required)
+          - minecraft: '26.3'
+            java: '25'
+            loader: neoforge
+            artifact: 'neoforge-26.3'
             dependencies: kotlin-for-forge(required)
     steps:
       - uses: actions/checkout@v7.0.1
@@ -132,6 +148,8 @@ jobs:
             build/release/invex-${{ needs.build.outputs.version }}-1.20.1.jar
             build/release/invex-${{ needs.build.outputs.version }}-1.21.1.jar
             build/release/invex-${{ needs.build.outputs.version }}-neoforge-1.21.1.jar
+            build/release/invex-${{ needs.build.outputs.version }}-fabric-26.3.jar
+            build/release/invex-${{ needs.build.outputs.version }}-neoforge-26.3.jar
           name: Inventory EX ${{ needs.build.outputs.version }}
           version: ${{ needs.build.outputs.version }}
           version-type: release

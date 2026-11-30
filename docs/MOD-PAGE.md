@@ -11,7 +11,7 @@
 <a href="https://github.com/BareMinimumStudios/invex/stargazers"><img src="https://img.shields.io/github/stars/BareMinimumStudios/invex?style=for-the-badge&amp;labelColor=242424&amp;color=525252" alt="Stars" height="28"></a>
 </p>
 
-<p align="center" style="text-align: center;"><strong>Fabric 1.20.1 / 1.21.1 · NeoForge 1.21.1 · Server-side</strong></p>
+<p align="center" style="text-align: center;"><strong>Fabric 1.20.1 / 1.21.1 / 26.3 · NeoForge 1.21.1 / 26.3 · Server-side</strong></p>
 
 # Inventory EX
 
@@ -32,7 +32,7 @@ Install Inventory EX on the server using the build for your loader. Players can 
 ## Installation
 
 1. Download the Inventory EX file for your server's Minecraft version.
-2. On Fabric, install Fabric API and Fabric Language Kotlin. On NeoForge 1.21.1, install Kotlin for Forge 5.11.0 or newer.
+2. On Fabric, install Fabric API and Fabric Language Kotlin. On NeoForge, install Kotlin for Forge for your Minecraft version (5.11.0 for 1.21.1 or 6.5.0 for 26.3).
 3. Put the Inventory EX JAR in the server's `mods` folder and restart it.
 4. Grant staff the appropriate operator level or permission nodes, then use `/invsee <name>`.
 
@@ -42,10 +42,11 @@ Install Inventory EX on the server using the build for your loader. Players can 
 | --- | --- | --- |
 | 1.20.1 | 17 or newer | Fabric with Fabric API 0.92.12 or newer |
 | 1.21.1 | 21 or newer | Fabric with Fabric API 0.116.18 or newer, or NeoForge 21.1.26 or newer |
+| 26.3 | 25 or newer | Fabric with Fabric API and Fabric Language Kotlin for 26.3, or NeoForge with Kotlin for Forge 6.5.0 |
 
-The Fabric build uses Fabric Loader 0.20.1 and requires Fabric Language Kotlin 1.13.7+kotlin.2.2.21 or newer. Use dependency files matching your Minecraft version. The Fabric JARs bundle SGUI and Fabric Permissions API.
+The 1.20.1 and 1.21.1 Fabric builds use Fabric Loader 0.20.1 and requires Fabric Language Kotlin 1.13.7+kotlin.2.2.21 or newer. Use dependency files matching your Minecraft version. The Fabric JARs bundle SGUI and Fabric Permissions API.
 
-Trinkets and Accessories are optional on Fabric. Install them only if your server uses their equipment systems; Inventory EX does not add those systems itself.
+Trinkets and Accessories are optional on Fabric 1.20.1 and 1.21.1. The 26.3 builds provide the two core commands. Install them only if your server uses their equipment systems; Inventory EX does not add those systems itself.
 
 ## Commands
 
@@ -53,8 +54,8 @@ Trinkets and Accessories are optional on Fabric. Install them only if your serve
 | --- | --- | --- |
 | `/invsee <name>` | Main inventory, hotbar, armor, and offhand | Fabric and NeoForge |
 | `/endsee <name>` | Ender Chest | Fabric and NeoForge |
-| `/trinketsee <name>` | Trinkets equipment | Fabric with Trinkets installed and its Accessories compatibility layer inactive |
-| `/accsee <name>` | Accessories equipment | Fabric with Accessories installed |
+| `/trinketsee <name>` | Trinkets equipment | Fabric 1.20.1 or 1.21.1 with Trinkets installed and its Accessories compatibility layer inactive |
+| `/accsee <name>` | Accessories equipment | Fabric 1.20.1 or 1.21.1 with Accessories installed |
 
 Run commands in-game as a player and select exactly one target. Fabric menus include navigation buttons for the inventory types you have permission to open.
 

@@ -13,13 +13,13 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def verify_jar(jar, version, minecraft, java, icon):
+def verify_jar(jar, version, minecraft, java, icon, entrypoint="InvEx"):
     with zipfile.ZipFile(jar) as archive:
         require(archive.testzip() is None, f"Corrupt archive: {jar}")
         metadata = json.loads(archive.read("fabric.mod.json"))
         for key, expected in (("id", "invex"), ("version", version), ("environment", "server")):
             require(metadata.get(key) == expected, f"{jar.name}: expected {key}={expected}")
-        for key, expected in (("minecraft", f"~{minecraft}"), ("java", f">={java}")):
+        for key, expected in (("minecraft", ">=26.3 <26.3.1" if minecraft == "26.3" else f"~{minecraft}"), ("java", f">={java}")):
             require(metadata.get("depends", {}).get(key) == expected, f"{jar.name}: invalid {key} requirement")
         authors = {author if isinstance(author, str) else author["name"] for author in metadata.get("authors", [])}
         require({"pokesmells", "naomieow"} <= authors, f"{jar.name}: missing author credits")
@@ -30,8 +30,8 @@ def verify_jar(jar, version, minecraft, java, icon):
             require(nested["file"] in archive.namelist(), f"{jar.name}: missing {nested['file']}")
         require(any("sgui-" in item["file"] for item in libraries), f"{jar.name}: SGUI missing")
         require(any("fabric-permissions-api-" in item["file"] for item in libraries), f"{jar.name}: permissions API missing")
-        entrypoint = archive.read("xyz/naomieow/invex/InvEx.class")
-        major = int.from_bytes(entrypoint[6:8], "big")
+        entrypoint_class = archive.read(f"xyz/naomieow/invex/{entrypoint}.class")
+        major = int.from_bytes(entrypoint_class[6:8], "big")
         require(major <= java + 44, f"{jar.name}: compiled for a newer Java than declared")
     print(f"Verified {jar.name} - SHA-256 {hashlib.sha256(jar.read_bytes()).hexdigest()}")
 
@@ -61,6 +61,9 @@ def main():
         jar = root / "build/libs" / f"invex-{version}-{minecraft}.jar"
         verify_jar(jar, version, minecraft, java, icon)
     verify_neoforge(root / "build/libs" / f"invex-{version}-neoforge-1.21.1.jar", version, icon)
+    modern = root / "modern/build/libs"
+    verify_jar(modern / f"invex-{version}-fabric-26.3.jar", version, "26.3", 25, icon, "ModernFabric")
+    verify_neoforge(modern / f"invex-{version}-neoforge-26.3.jar", version, icon)
 
 
 if __name__ == "__main__":

@@ -13,7 +13,7 @@
   <img alt="Fabric" src="https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/supported/fabric_vector.svg" />
 </p>
 
-<p align="center"><strong>Fabric 1.20.1 / 1.21.1 · NeoForge 1.21.1 · Server-side</strong></p>
+<p align="center"><strong>Fabric 1.20.1 / 1.21.1 / 26.3 · NeoForge 1.21.1 / 26.3 · Server-side</strong></p>
 
 # Inventory EX
 
@@ -34,7 +34,7 @@ Install it on your Fabric or NeoForge server. Players do not need Inventory EX o
 ## Installation
 
 1. Download the Inventory EX file for your server's Minecraft version.
-2. On Fabric, install Fabric API and Fabric Language Kotlin. On NeoForge 1.21.1, install Kotlin for Forge 5.11.0 or newer.
+2. On Fabric, install Fabric API and Fabric Language Kotlin. On NeoForge, install Kotlin for Forge for your Minecraft version (5.11.0 for 1.21.1 or 6.5.0 for 26.3).
 3. Put the Inventory EX JAR in the server's `mods` folder and restart it.
 4. Grant staff the appropriate operator level or permission nodes, then use `/invsee <name>`.
 
@@ -44,10 +44,11 @@ Install it on your Fabric or NeoForge server. Players do not need Inventory EX o
 | --- | --- | --- |
 | 1.20.1 | 17 or newer | Fabric with Fabric API 0.92.12 or newer |
 | 1.21.1 | 21 or newer | Fabric with Fabric API 0.116.18 or newer, or NeoForge 21.1.26 or newer |
+| 26.3 | 25 or newer | Fabric with Fabric API and Fabric Language Kotlin for 26.3, or NeoForge with Kotlin for Forge 6.5.0 |
 
-The Fabric build uses Fabric Loader 0.20.1 and requires Fabric Language Kotlin 1.13.7+kotlin.2.2.21 or newer. Use dependency files matching your Minecraft version. The Fabric JARs bundle SGUI and Fabric Permissions API.
+The 1.20.1 and 1.21.1 Fabric builds use Fabric Loader 0.20.1 and requires Fabric Language Kotlin 1.13.7+kotlin.2.2.21 or newer. Use dependency files matching your Minecraft version. The Fabric JARs bundle SGUI and Fabric Permissions API.
 
-Trinkets and Accessories are optional on Fabric. Install them only if your server uses their equipment systems; Inventory EX does not add those systems itself.
+Trinkets and Accessories are optional on Fabric 1.20.1 and 1.21.1. The 26.3 builds provide the two core commands. Install them only if your server uses their equipment systems; Inventory EX does not add those systems itself.
 
 ## Commands
 
@@ -55,8 +56,8 @@ Trinkets and Accessories are optional on Fabric. Install them only if your serve
 | --- | --- | --- |
 | `/invsee <name>` | Main inventory, hotbar, armor, and offhand | Fabric and NeoForge |
 | `/endsee <name>` | Ender Chest | Fabric and NeoForge |
-| `/trinketsee <name>` | Trinkets equipment | Fabric with Trinkets installed and its Accessories compatibility layer inactive |
-| `/accsee <name>` | Accessories equipment | Fabric with Accessories installed |
+| `/trinketsee <name>` | Trinkets equipment | Fabric 1.20.1 or 1.21.1 with Trinkets installed and its Accessories compatibility layer inactive |
+| `/accsee <name>` | Accessories equipment | Fabric 1.20.1 or 1.21.1 with Accessories installed |
 
 Run commands in-game as a player and select exactly one target. Fabric menus include navigation buttons for the inventory types you have permission to open.
 
@@ -120,15 +121,16 @@ For copy-ready platform descriptions, use the [shared mod listing](docs/MOD-PAGE
 
 ## Building and publishing
 
-The current source version is **1.1.0**. The project uses **Gradle 9.9.2**, Kotlin, and Cloche, and builds all three loader targets together.
+The current source version is **1.2.0**. The project uses **Gradle 9.9.2**, Kotlin, and Cloche, and builds the three legacy targets together. The separate 26.3 build uses Java 25.
 
 ```sh
 ./gradlew build
+./gradlew -p modern build
 ```
 
-On Windows, use `gradlew.bat build`. Install Java 17 and 21; set `JDK17` and `JDK21` to their installation directories if Gradle cannot discover them.
+On Windows, use `gradlew.bat build` and `gradlew.bat -p modern build`. Set `JDK25` if Gradle cannot discover Java 25. Install Java 17 and 21; set `JDK17` and `JDK21` to their installation directories if Gradle cannot discover them.
 
-Run `python scripts/verify-release.py` to validate the release JARs. GitHub Actions builds pushes and pull requests; **MC Publish** uploads matching version tags to CurseForge, Modrinth, and GitHub Releases. Mod-page releases use names such as `1.1.0+1.21.1-fabric`; GitHub collects all three JARs in one versioned release. Manual workflow runs build by default and upload only when **Publish** is selected. See [PUBLISHING.md](PUBLISHING.md) for the release procedure and required repository secrets.
+Run `python scripts/verify-release.py` to validate the release JARs. GitHub Actions builds pushes and pull requests; **MC Publish** uploads matching version tags to CurseForge, Modrinth, and GitHub Releases. Mod-page releases use names such as `1.2.0+26.3-fabric`; GitHub collects all five JARs in one versioned release. Manual workflow runs build by default and upload only when **Publish** is selected. See [PUBLISHING.md](PUBLISHING.md) for the release procedure and required repository secrets.
 
 ## Authors and support
 
