@@ -17,7 +17,7 @@ try {
     }
     function Draw-Inventory($g) {
         $g.SmoothingMode = 'None'
-        # A 16 px transparent gutter becomes six pixels on all sides at 96 px.
+        # The standalone icon crops this design grid independently of the banner.
         # Keep all nine slots. The badge straddles the frame, outside the grid.
         Draw-PixelBox $g $black 16 36 204 12
         Draw-PixelBox $g $white 28 48 180 6
@@ -56,11 +56,12 @@ try {
     foreach ($mode in 'icon','banner') {
         $isBanner = $mode -eq 'banner'
         $width,$height = if ($isBanner) { 1280,400 } else { 256,256 }
-        $bitmap = [Drawing.Bitmap]::new(($width*3),($height*3))
+        $factor = if ($isBanner) { 3 } else { 4 }
+        $bitmap = [Drawing.Bitmap]::new(($width*$factor),($height*$factor))
         $g = [Drawing.Graphics]::FromImage($bitmap)
         $g.SmoothingMode = 'AntiAlias'
-        $g.ScaleTransform(3,3)
         if ($isBanner) {
+            $g.ScaleTransform(3,3)
             $text = [Drawing.Drawing2D.GraphicsPath]::new()
             $font = [Drawing.FontFamily]::new('Arial Black')
             $text.AddString('InventoryEX',$font,0,134,[Drawing.PointF]::Empty,[Drawing.StringFormat]::GenericTypographic)
@@ -79,6 +80,12 @@ try {
             $g.ScaleTransform(3,3)
             $g.TranslateTransform(41,46)
             $g.ScaleTransform(1.2,1.2)
+        } else {
+            # Fit the 224 px design into the approved 249 x 247 listing bounds.
+            $sx = $factor * 249 / 224
+            $sy = $factor * 247 / 224
+            $g.TranslateTransform((6*$factor - 16*$sx),($factor - 16*$sy))
+            $g.ScaleTransform($sx,$sy)
         }
         Draw-Inventory $g
         $bitmap.Save("$work/$mode.png",[Drawing.Imaging.ImageFormat]::Png)
@@ -90,9 +97,9 @@ try {
     node -e "
         const sharp = require('./build/branding/node_modules/sharp');
         for (const [name,width] of [['banner',1280],['icon',256]]) {
-            const image = sharp('build/branding/'+name+'.png').resize({width,kernel:name==='icon'?'nearest':'lanczos3'});
+            const image = sharp('build/branding/'+name+'.png').resize(width);
             image.clone().webp({lossless:true,effort:6}).toFile('docs/assets/inventory-ex-'+name+'.webp');
-            if (name === 'icon') image.png({palette:true,colors:128}).toFile('src/main/resources/assets/invex/icon.png');
+            if (name === 'icon') image.png({compressionLevel:9}).toFile('src/main/resources/assets/invex/icon.png');
         }"
     if ($LASTEXITCODE) { throw 'Image export failed.' }
     Remove-Item -LiteralPath "$work/icon.png", "$work/banner.png"
