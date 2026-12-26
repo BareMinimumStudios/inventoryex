@@ -1,0 +1,138 @@
+name: Prepare or publish
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Destination (prepare only builds and verifies)
+        type: choice
+        options: [prepare, github, modrinth, curseforge, all]
+        default: prepare
+        required: true
+      minecraft:
+        description: Minecraft version to upload
+        type: choice
+        options: ['1.20.1', '1.21.1', '26.3', '26.4', '26.4.1']
+        default: '1.21.1'
+        required: true
+      loader:
+        description: Storefront loader (GitHub includes all supported loaders)
+        type: choice
+        options: [all, fabric, neoforge]
+        default: all
+        required: true
+      channel:
+        description: Release channel
+        type: choice
+        options: [alpha, beta, release]
+        default: release
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: inventoryex-publish
+  cancel-in-progress: false
+
+jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+
+  publish:
+    needs: build
+    if: inputs.target != 'prepare'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+      TARGET: ${{ inputs.target }}
+      MODRINTH_ID: 'g1ph7wAM'
+      CURSEFORGE_ID: '1584857'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: inventoryex-${{ startsWith(inputs.minecraft, '26.') && inputs.minecraft || 'legacy' }}
+          path: artifacts
+      - name: Check files, release notes and selected destinations
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+        run: |
+          mv "artifacts/${{ inputs.minecraft }}/$VERSION" release
+          (cd release && sha256sum --check SHA256SUMS.txt)
+          loaders=(fabric)
+          if [[ "${{ inputs.minecraft }}" != "1.20.1" ]]; then
+            loaders+=(neoforge)
+          elif [[ "${{ inputs.loader }}" == neoforge ]]; then
+            echo "Minecraft 1.20.1 supports only Fabric"
+            exit 1
+          fi
+          for loader in "${loaders[@]}"; do
+            test -s "release/InventoryEX-$VERSION-$loader-${{ inputs.minecraft }}.jar"
+          done
+          grep -q '[^[:space:]]' release/RELEASE_NOTES.md
+          if [[ "$TARGET" == modrinth || "$TARGET" == all ]]; then
+            test -n "$MODRINTH_ID" && test -n "$MODRINTH_TOKEN" || { echo "Missing Modrinth ID or token"; exit 1; }
+          fi
+          if [[ "$TARGET" == curseforge || "$TARGET" == all ]]; then
+            test -n "$CURSEFORGE_ID" && test -n "$CURSEFORGE_TOKEN" || { echo "Missing CurseForge ID or token"; exit 1; }
+          fi
+      - name: Upload Fabric to selected storefronts
+        if: inputs.target != 'github' && (inputs.loader == 'all' || inputs.loader == 'fabric')
+        uses: Kira-NT/mc-publish@52307b03863581dec6b652b83e597aec02ebb075
+        with:
+          modrinth-id: ${{ inputs.target != 'curseforge' && env.MODRINTH_ID || '' }}
+          modrinth-token: ${{ inputs.target != 'curseforge' && secrets.MODRINTH_TOKEN || '' }}
+          curseforge-id: ${{ inputs.target != 'modrinth' && env.CURSEFORGE_ID || '' }}
+          curseforge-token: ${{ inputs.target != 'modrinth' && secrets.CURSEFORGE_TOKEN || '' }}
+          name: ${{ env.VERSION }}+${{ inputs.minecraft }}-fabric
+          version: ${{ env.VERSION }}+${{ inputs.minecraft }}-fabric
+          version-type: ${{ inputs.channel }}
+          files: release/InventoryEX-${{ env.VERSION }}-fabric-${{ inputs.minecraft }}.jar
+          changelog-file: release/RELEASE_NOTES.md
+          environment: server
+          loaders: fabric
+          game-versions: '${{ inputs.minecraft }}'
+          java: ${{ startsWith(inputs.minecraft, '26.') && '25' || inputs.minecraft == '1.20.1' && '17' || '21' }}
+          dependencies: |
+            fabric-api(required){modrinth:fabric-api}{curseforge:fabric-api}
+            fabric-language-kotlin(required){modrinth:fabric-language-kotlin}{curseforge:fabric-language-kotlin}
+          fail-mode: fail
+      - name: Upload NeoForge to selected storefronts
+        if: inputs.minecraft != '1.20.1' && inputs.target != 'github' && (inputs.loader == 'all' || inputs.loader == 'neoforge')
+        uses: Kira-NT/mc-publish@52307b03863581dec6b652b83e597aec02ebb075
+        with:
+          modrinth-id: ${{ inputs.target != 'curseforge' && env.MODRINTH_ID || '' }}
+          modrinth-token: ${{ inputs.target != 'curseforge' && secrets.MODRINTH_TOKEN || '' }}
+          curseforge-id: ${{ inputs.target != 'modrinth' && env.CURSEFORGE_ID || '' }}
+          curseforge-token: ${{ inputs.target != 'modrinth' && secrets.CURSEFORGE_TOKEN || '' }}
+          name: ${{ env.VERSION }}+${{ inputs.minecraft }}-neoforge
+          version: ${{ env.VERSION }}+${{ inputs.minecraft }}-neoforge
+          version-type: ${{ inputs.channel }}
+          files: release/InventoryEX-${{ env.VERSION }}-neoforge-${{ inputs.minecraft }}.jar
+          changelog-file: release/RELEASE_NOTES.md
+          environment: server
+          loaders: neoforge
+          game-versions: '${{ inputs.minecraft }}'
+          java: ${{ startsWith(inputs.minecraft, '26.') && '25' || inputs.minecraft == '1.20.1' && '17' || '21' }}
+          dependencies: |
+            kotlin-for-forge(required){modrinth:kotlin-for-forge}{curseforge:kotlin-for-forge}
+          fail-mode: fail
+      - name: Publish supported jars to GitHub Releases
+        if: inputs.target == 'github' || inputs.target == 'all'
+        uses: Kira-NT/mc-publish@52307b03863581dec6b652b83e597aec02ebb075
+        with:
+          github-token: ${{ github.token }}
+          github-tag: v${{ env.VERSION }}+${{ inputs.minecraft }}
+          github-commitish: ${{ github.sha }}
+          github-prerelease: ${{ inputs.channel != 'release' }}
+          name: InventoryEX ${{ env.VERSION }} + ${{ inputs.minecraft }}
+          version: ${{ env.VERSION }}
+          version-type: ${{ inputs.channel }}
+          files: release/InventoryEX-${{ env.VERSION }}-*-${{ inputs.minecraft }}.jar
+          changelog-file: release/RELEASE_NOTES.md
+          fail-mode: fail

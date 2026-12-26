@@ -6,7 +6,7 @@ plugins {
 }
 
 group = "xyz.naomieow.invex"
-version = "1.2.0"
+version = "1.3.0"
 
 repositories {
 	cloche.librariesMinecraft()
@@ -31,7 +31,7 @@ repositories {
 cloche {
 	metadata {
 		modId = "invex"
-		name = "Inventory EX"
+		name = "InventoryEX"
 		description = "Server-side inventory and Ender Chest viewer with offline player, Trinkets, and Accessories support."
 		license = "BML-1.1"
 
@@ -43,9 +43,9 @@ cloche {
 			name = "pokesmells"
 		}
 
-		url = "https://github.com/BareMinimumStudios/invex"
-		sources = "https://github.com/BareMinimumStudios/invex"
-		issues = "https://github.com/BareMinimumStudios/invex/issues"
+		url = "https://github.com/BareMinimumStudios/inventoryex"
+		sources = "https://github.com/BareMinimumStudios/inventoryex"
+		issues = "https://github.com/BareMinimumStudios/inventoryex/issues"
 
 		icon = "assets/invex/icon.png"
 	}

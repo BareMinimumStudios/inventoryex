@@ -8,7 +8,7 @@ import net.minecraft.server.level.ServerPlayer
 import xyz.naomieow.invex.getOfflinePlayer
 
 object SeeCommand {
-    fun executes(isViewImmune: (ServerPlayer) -> Boolean, openMenu: (ServerPlayer, ServerPlayer) -> Boolean): (CommandContext<CommandSourceStack>) -> Int {
+    fun executes(canView: (ServerPlayer) -> Boolean, isViewImmune: (ServerPlayer) -> Boolean, openMenu: (ServerPlayer, ServerPlayer) -> Boolean): (CommandContext<CommandSourceStack>) -> Int {
         return cb@ { ctx ->
             val player = ctx.source.player
             if (player == null) {
@@ -19,6 +19,10 @@ object SeeCommand {
                 return@cb 0
             }
 
+            if (!canView(player)) {
+                ctx.source.sendFailure(Component.literal("You do not have permission to inspect this inventory."))
+                return@cb 0
+            }
             val profiles = GameProfileArgument.getGameProfiles(ctx, "target")
             // Selectors must resolve to exactly one profile.
             if (profiles.size != 1) {

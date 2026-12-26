@@ -1,6 +1,7 @@
 package xyz.naomieow.invex
 
 import com.mojang.authlib.GameProfile
+import java.util.UUID
 import net.minecraft.core.registries.Registries
 import net.minecraft.resources.Identifier
 import net.minecraft.resources.ResourceKey
@@ -34,3 +35,5 @@ fun inventoryMenuSlot(index: Int): Int = when (index) {
     in 9..35 -> index - 9
     else -> index
 }
+
+fun MinecraftServer.cachedName(id: UUID): String? = services().nameToIdCache().get(id).orElse(null)?.name()

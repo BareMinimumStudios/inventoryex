@@ -10,7 +10,7 @@ class EndSeeGUI(
     player: ServerPlayer,
     target: ServerPlayer,
     returnGui: SimpleGui? = null
-): SeeGUI(player, target, target.enderChestInventory, returnGui) {
+): SeeGUI(player, target, target.enderChestInventory, InvExPermissions.ENDSEE_COMMAND, returnGui) {
     override fun populate() {
         for (i in 0..<target.enderChestInventory.containerSize) {
             setSlotRedirect(i, Slot(target.enderChestInventory, i, 0, 0))

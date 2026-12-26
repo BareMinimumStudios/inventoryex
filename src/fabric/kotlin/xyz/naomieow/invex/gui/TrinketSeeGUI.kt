@@ -19,6 +19,7 @@ class TrinketSeeGUI(
     SimpleContainer(trinketSlotCount(
         TrinketsApi.getTrinketComponent(target).get()
     )),
+    InvExPermissions.TRINKETSEE_COMMAND,
     returnGui
 ) {
     val component = TrinketsApi.getTrinketComponent(target).get()

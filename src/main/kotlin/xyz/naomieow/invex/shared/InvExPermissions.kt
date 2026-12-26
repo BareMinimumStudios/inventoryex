@@ -13,6 +13,8 @@ object InvExPermissions {
     const val TRINKETSEE_COMMAND: String = "invex.trinketsee.command"
     // Can modify in /trinketsee
     const val TRINKETSEE_MODIFY: String = "invex.trinketsee.modify"
+    const val CURIOSEE_COMMAND = "invex.curiosee.command"
+    const val CURIOSEE_MODIFY = "invex.curiosee.modify"
     // Can use /accsee
     const val ACCSEE_COMMAND: String = "invex.accsee.command"
     // Can modify in /accsee

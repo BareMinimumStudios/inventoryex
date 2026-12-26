@@ -18,6 +18,7 @@ class AccSeeGUI(
     SimpleContainer(accessoriesSlotCount(
         AccessoriesCapability.get(target)!!
     )),
+    InvExPermissions.ACCSEE_COMMAND,
     returnGui
 ) {
     val capability = AccessoriesCapability.get(target)!!

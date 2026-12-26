@@ -1,6 +1,8 @@
 package xyz.naomieow.invex
 
 import net.fabricmc.api.ModInitializer
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents
+import xyz.naomieow.invex.gui.SeeGUI
 import net.fabricmc.loader.api.FabricLoader
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
@@ -15,6 +17,9 @@ object InvEx :
 {
 	override fun onInitialize() {
 		InvExCommands.registerCommands()
+        ServerPlayConnectionEvents.JOIN.register { listener, _, _ ->
+            SeeGUI.invalidate(listener.player.uuid)
+        }
 		info("Peeping at player's inventories since 1984!")
 	}
 

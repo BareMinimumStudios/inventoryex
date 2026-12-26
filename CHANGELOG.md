@@ -1,11 +1,40 @@
 # Changelog
 
-All notable changes to Inventory EX are documented here.
+All notable changes to InventoryEX are documented here.
 
 The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/),
 and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [1.3.0] - 2026-12-26
+
+### Added
+
+- Minecraft 26.4 and 26.4.1 builds for Fabric and NeoForge with Java 25.
+- Optional /trinketsee for Trinkets Updated on Fabric and /curiosee for Curios on NeoForge on the new targets.
+
+### Changed
+
+- Refresh the square icon and transparent title banner.
+- Use Fabric API permission nodes on 26.4 and 26.4.1.
+- Build, verify and publish each Minecraft version separately.
+
+## [1.2.1] - 2026-12-26
+
+### Added
+
+- Dedicated `/invex invsee` and `/invex endsee` commands for servers with overlapping shortcuts.
+
+### Fixed
+
+- Avoid sharing the /invsee target argument with NeoEssentials.
+- Check armor placement against vanilla slots and protect offline inspection sessions.
+
+### Changed
+
+- Cache offline name suggestions for 30 seconds on both loaders.
+- Separated automatic build checks from manual publishing. Releases now include verified files for one Minecraft version at a time.
 
 ## [1.2.0] - 2026-11-30
 
@@ -86,10 +115,12 @@ and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 - Integrate optional Trinkets and Accessories equipment views.
 - Control viewing, editing, and immunity through vanilla operator levels or Fabric Permissions API.
 
-[Unreleased]: https://github.com/BareMinimumStudios/invex/compare/v1.2.0...HEAD
-[1.0.3]: https://github.com/BareMinimumStudios/invex/compare/35ba964...v1.0.3
-[1.0.1]: https://github.com/BareMinimumStudios/invex/compare/v1.0.0...35ba964
-[1.0.0]: https://github.com/BareMinimumStudios/invex/releases/tag/v1.0.0
+[Unreleased]: https://github.com/BareMinimumStudios/inventoryex/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/BareMinimumStudios/inventoryex/compare/v1.2.1...v1.3.0
+[1.2.1]: https://github.com/BareMinimumStudios/inventoryex/compare/v1.2.0...v1.2.1
+[1.0.3]: https://github.com/BareMinimumStudios/inventoryex/compare/35ba964...v1.0.3
+[1.0.1]: https://github.com/BareMinimumStudios/inventoryex/compare/v1.0.0...35ba964
+[1.0.0]: https://github.com/BareMinimumStudios/inventoryex/releases/tag/v1.0.0
 
-[1.1.0]: https://github.com/BareMinimumStudios/invex/compare/v1.0.3...v1.1.0
-[1.2.0]: https://github.com/BareMinimumStudios/invex/compare/v1.1.0...v1.2.0
+[1.1.0]: https://github.com/BareMinimumStudios/inventoryex/compare/v1.0.3...v1.1.0
+[1.2.0]: https://github.com/BareMinimumStudios/inventoryex/compare/v1.1.0...v1.2.0

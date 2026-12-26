@@ -17,7 +17,7 @@ import org.slf4j.LoggerFactory
 import java.io.File
 import java.io.FileOutputStream
 
-private val inventoryLogger = LoggerFactory.getLogger("Inventory EX")
+private val inventoryLogger = LoggerFactory.getLogger("InventoryEX")
 
 actual fun Player.`invex$saveData`() {
     val server = this.server ?: return

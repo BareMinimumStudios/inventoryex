@@ -11,6 +11,8 @@ import net.minecraft.world.inventory.ClickType as InventoryClickType
 import net.minecraft.world.inventory.MenuType
 import net.minecraft.world.item.Items
 import xyz.naomieow.invex.InvEx
+import xyz.naomieow.invex.watchOfflineSlots
+import java.util.UUID
 import xyz.naomieow.invex.InvExPermissions
 import xyz.naomieow.invex.`invex$saveData`
 import xyz.naomieow.invex.trinketsCompatLoaded
@@ -19,6 +21,7 @@ abstract class SeeGUI(
     player: ServerPlayer,
     val target: ServerPlayer,
     val container: Container,
+    private val viewPermission: String,
     val returnGui: SimpleGui? = null
 ): SimpleGui(
     getMenuType(container.containerSize),
@@ -27,8 +30,22 @@ abstract class SeeGUI(
 ) {
     protected val maxSize = 45
 
+    private val players = target.server.playerList
+    private val online = players.getPlayer(target.uuid)
+    private fun allowed() = players.getPlayer(target.uuid) === online &&
+        Permissions.check(player, viewPermission, 2) &&
+        !Permissions.check(target, InvExPermissions.IMMUNE_VIEW, false)
+
+    private fun valid() = allowed() && (online != null || sessions[target.uuid] === this)
+
+    override fun onTick() {
+        if (!valid()) close()
+    }
+
     override fun open(): Boolean {
-        if (Permissions.check(target, InvExPermissions.IMMUNE_VIEW, false)) return false
+        if (!allowed()) return false
+        val previous = sessions[target.uuid]
+        if (online == null && previous != null && previous.target !== target) return false
         title = target.name
 
         if (containerSize() > maxSize) {
@@ -143,7 +160,16 @@ abstract class SeeGUI(
             )
         }
 
-        return super.open()
+        // Navigation reuses the same snapshot. A second command loads a distinct one.
+        if (online == null) sessions[target.uuid] = this
+        val opened = super.open()
+        if (!opened && sessions.remove(target.uuid, this) && previous != null && previous.isOpen) {
+            sessions[target.uuid] = previous
+        }
+        if (opened && online == null) player.containerMenu.watchOfflineSlots(containerSize()) {
+            if (sessions[target.uuid] === this) target.`invex$saveData`()
+        }
+        return opened
     }
 
     override fun onAnyClick(
@@ -151,6 +177,7 @@ abstract class SeeGUI(
         type: ClickType?,
         action: InventoryClickType?
     ): Boolean {
+        if (!valid()) return false
         val editable = canModify()
         // These actions can reach redirected target slots from the viewer's inventory.
         if (!editable && (action == InventoryClickType.QUICK_MOVE
@@ -166,9 +193,7 @@ abstract class SeeGUI(
     }
 
     override fun onClose() {
-        if (canModify()) {
-            target.`invex$saveData`()
-        }
+        sessions.remove(target.uuid, this)
         super.onClose()
     }
 
@@ -201,7 +226,13 @@ abstract class SeeGUI(
         return !Permissions.check(target, InvExPermissions.IMMUNE_MODIFY, false)
     }
 
-    protected companion object {
+    companion object {
+        private val sessions = mutableMapOf<UUID, SeeGUI>()
+
+        fun invalidate(id: UUID) {
+            sessions.remove(id)
+        }
+
         protected fun getMenuType(size: Int): MenuType<*> {
             var res = MenuType.GENERIC_9x1
 
