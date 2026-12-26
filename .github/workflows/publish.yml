@@ -1,4 +1,5 @@
 name: Prepare or publish
+run-name: ${{ inputs.target }} | Minecraft ${{ inputs.minecraft }} | ${{ inputs.loader }} | ${{ inputs.channel }}
 on:
   workflow_dispatch:
     inputs:
@@ -9,7 +10,7 @@ on:
         default: prepare
         required: true
       minecraft:
-        description: Minecraft version to upload
+        description: Minecraft version to build and upload
         type: choice
         options: ['1.20.1', '1.21.1', '26.3', '26.4', '26.4.1']
         default: '1.21.1'
@@ -30,16 +31,17 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: inventoryex-publish
-  cancel-in-progress: false
-
 jobs:
   build:
     uses: ./.github/workflows/build.yml
+    with:
+      minecraft: ${{ inputs.minecraft }}
 
   publish:
     needs: build
+    concurrency:
+      group: inventoryex-publish-${{ inputs.minecraft }}
+      cancel-in-progress: false
     if: inputs.target != 'prepare'
     runs-on: ubuntu-latest
     permissions:
@@ -55,14 +57,13 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
         with:
-          name: inventoryex-${{ startsWith(inputs.minecraft, '26.') && inputs.minecraft || 'legacy' }}
-          path: artifacts
+          name: inventoryex-${{ inputs.minecraft }}
+          path: release
       - name: Check files, release notes and selected destinations
         env:
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
           CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
         run: |
-          mv "artifacts/${{ inputs.minecraft }}/$VERSION" release
           (cd release && sha256sum --check SHA256SUMS.txt)
           loaders=(fabric)
           if [[ "${{ inputs.minecraft }}" != "1.20.1" ]]; then

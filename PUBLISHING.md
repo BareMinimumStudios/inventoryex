@@ -14,7 +14,7 @@ MINECRAFT_TARGET=26.3 bash scripts/build.sh
 MINECRAFT_TARGET=all bash scripts/build.sh clean
 ```
 
-Both scripts default to 1.21.1. Use `-Offline` or `--offline` with a populated Gradle cache. Cloche builds the legacy targets together even when staging just one. A clean legacy build clears the root build directory, including previously staged releases.
+Both scripts default to 1.21.1. Use `-Offline` or `--offline` with a populated Gradle cache. A single version builds only its supported loader JARs. A clean legacy build clears the root build directory, including previously staged releases.
 
 | Minecraft | Java | Loaders |
 | --- | --- | --- |
@@ -26,7 +26,7 @@ Check `build/release/<minecraft>/<version>/` for the JARs, `SHA256SUMS.txt` and 
 
 ## Prepare or publish
 
-Pushes, tags and pull requests run **Build and verify** only. For a release, check the version and changelog on the intended branch and test the JARs on a server. Run **Actions â†’ Prepare or publish** or use the authenticated GitHub CLI helper below. The helper dispatches the remote `main` branch, so local edits are excluded.
+Pushes, tags and pull requests verify all five Minecraft versions. Manual **Build and verify** runs default to 1.21.1 and also offer an `all` option. For a release, check the version and changelog on the intended branch and test the JARs on a server. Run **Actions > Prepare or publish** or use the authenticated GitHub CLI helper below. The helper dispatches the remote `main` branch, so local edits are excluded.
 
 ```powershell
 .\scripts\publish.ps1 -Minecraft 1.21.1 -Target prepare
@@ -34,8 +34,8 @@ Pushes, tags and pull requests run **Build and verify** only. For a release, che
 .\scripts\publish.ps1 -Minecraft 1.21.1 -Target all -Channel release -Upload
 ```
 
-- **Target** defaults to `prepare`, which builds all targets without uploading to release platforms. Choose `github`, `modrinth`, `curseforge` or `all` to publish. The helper requires `-Upload` for those choices.
-- **Minecraft** selects one version per publishing run. Repeat for each supported game version.
+- **Target** defaults to `prepare`, which builds only the selected Minecraft version without publishing. Choose `github`, `modrinth`, `curseforge` or `all` to publish. The helper requires `-Upload` for those choices.
+- **Minecraft** selects one version per publishing run. Different versions can run in parallel. Only uploads for the same Minecraft version share a queue.
 - **Loader** selects `fabric`, `neoforge` or `all` for storefronts. GitHub includes every supported loader for that Minecraft version.
 - **Channel** defaults to `release`. Both `alpha` and `beta` create GitHub prereleases.
 

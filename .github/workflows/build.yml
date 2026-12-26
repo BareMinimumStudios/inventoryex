@@ -3,7 +3,18 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      minecraft:
+        description: Minecraft version to build
+        type: choice
+        options: ['1.20.1', '1.21.1', '26.3', '26.4', '26.4.1', all]
+        default: '1.21.1'
+        required: true
   workflow_call:
+    inputs:
+      minecraft:
+        type: string
+        required: true
     outputs:
       version:
         value: ${{ jobs.build.outputs.version }}
@@ -16,7 +27,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: ['legacy', '26.3', '26.4', '26.4.1']
+        minecraft: ${{ fromJSON(inputs.minecraft && inputs.minecraft != 'all' && format('["{0}"]', inputs.minecraft) || '["1.20.1","1.21.1","26.3","26.4","26.4.1"]') }}
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.version.outputs.version }}
@@ -45,10 +56,10 @@ jobs:
           python3 -m unittest discover -s scripts -p 'test_*.py'
       - name: Build and verify
         env:
-          MINECRAFT_TARGET: ${{ matrix.group }}
+          MINECRAFT_TARGET: ${{ matrix.minecraft }}
         run: bash scripts/build.sh clean
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: inventoryex-${{ matrix.group }}
-          path: build/release/
+          name: inventoryex-${{ matrix.minecraft }}
+          path: build/release/${{ matrix.minecraft }}/${{ steps.version.outputs.version }}/
           if-no-files-found: error

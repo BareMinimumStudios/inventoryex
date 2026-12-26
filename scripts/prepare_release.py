@@ -19,9 +19,17 @@ def build(targets, clean, offline):
     tasks.extend(["build", "--console=plain"])
     if offline:
         tasks.append("--offline")
-    # Cloche builds all legacy targets in one invocation.
-    if any(JAVA[mc] < 25 for mc in targets):
-        subprocess.run([wrapper, *tasks], cwd=ROOT, check=True)
+    legacy = [mc for mc in targets if JAVA[mc] < 25]
+    if legacy:
+        legacy_tasks = tasks.copy()
+        if len(legacy) == 1:
+            jars = {
+                "1.20.1": ["1201IncludeJar"],
+                "1.21.1": ["1211IncludeJar", "neoforge1211IncludeJar"],
+            }
+            index = legacy_tasks.index("build")
+            legacy_tasks[index:index + 1] = jars[legacy[0]]
+        subprocess.run([wrapper, *legacy_tasks], cwd=ROOT, check=True)
     modern_tasks = tasks.copy()
     for mc in targets:
         if JAVA[mc] == 25:
@@ -60,7 +68,7 @@ def stage(mc, version, notes):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--minecraft", choices=[*JAVA, "all", "legacy"], default="all")
+    parser.add_argument("--minecraft", choices=[*JAVA, "all"], default="all")
     parser.add_argument("--build", action="store_true")
     parser.add_argument("--clean", action="store_true")
     parser.add_argument("--offline", action="store_true")
@@ -68,8 +76,6 @@ def main():
     version = read_version(ROOT)
     notes = extract_release((ROOT / "CHANGELOG.md").read_text(encoding="utf-8"), version)
     targets = list(JAVA) if args.minecraft == "all" else [args.minecraft]
-    if args.minecraft == "legacy":
-        targets = [mc for mc in JAVA if JAVA[mc] < 25]
     if args.build:
         build(targets, args.clean, args.offline)
     for mc in targets:
