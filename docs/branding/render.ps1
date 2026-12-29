@@ -64,7 +64,7 @@ try {
             $g.ScaleTransform(3,3)
             $text = [Drawing.Drawing2D.GraphicsPath]::new()
             $font = [Drawing.FontFamily]::new('Arial Black')
-            $text.AddString('InventoryEX',$font,0,134,[Drawing.PointF]::Empty,[Drawing.StringFormat]::GenericTypographic)
+            $text.AddString('InventoryEx',$font,0,134,[Drawing.PointF]::Empty,[Drawing.StringFormat]::GenericTypographic)
             $bounds = $text.GetBounds()
             $scale = 830 / $bounds.Width
             $g.TranslateTransform((392-$bounds.Left*$scale),(200-($bounds.Top+$bounds.Height/2)*$scale))
